@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import axios from "axios"
+import api from "../api"
 import { CalendarPlus, CalendarCheck } from "lucide-react"
 
 export default function Appointments() {
@@ -13,19 +13,31 @@ export default function Appointments() {
   /* ---------------- FETCH DATA ---------------- */
 
   const fetchAppointments = async () => {
-    const res = await axios.get("http://localhost:5000/appointments")
-    setAppointments(res.data)
+    try {
+      const res = await api.get("/appointments")
+      setAppointments(res.data)
+    } catch (err) {
+      console.error("Error fetching appointments:", err)
+    }
   }
 
   const fetchPatients = async () => {
-    const res = await axios.get("http://localhost:5000/patients")
-    setPatients(res.data)
+    try {
+      const res = await api.get("/patients")
+      setPatients(res.data)
+    } catch (err) {
+      console.error("Error fetching patients:", err)
+    }
   }
 
   const fetchDoctors = async () => {
-    const res = await axios.get("http://localhost:5000/doctors")
-    const freeDoctors = res.data.filter((d) => d.status === "free")
-    setDoctors(freeDoctors)
+    try {
+      // Calls the /appointments/free route we fixed earlier
+      const res = await api.get("/appointments/free")
+      setDoctors(res.data)
+    } catch (err) {
+      console.error("Error fetching free doctors:", err)
+    }
   }
 
   /* ---------------- ADD APPOINTMENT ---------------- */
@@ -36,25 +48,33 @@ export default function Appointments() {
       return
     }
 
-    await axios.post("http://localhost:5000/appointments", {
-      patient_name: patientName,
-      doctor_name: doctorName,
-      date,
-    })
+    try {
+      await api.post("/appointments", {
+        patient_name: patientName,
+        doctor_name: doctorName,
+        date,
+      })
 
-    setPatientName("")
-    setDoctorName("")
-    setDate("")
-    fetchAppointments()
-    fetchDoctors()
+      setPatientName("")
+      setDoctorName("")
+      setDate("")
+      fetchAppointments()
+      fetchDoctors()
+    } catch (err) {
+      console.error("Error adding appointment:", err)
+    }
   }
 
   /* ---------------- CANCEL APPOINTMENT ---------------- */
 
   const cancelAppointment = async (id) => {
-    await axios.delete(`http://localhost:5000/appointments/${id}`)
-    fetchAppointments()
-    fetchDoctors()
+    try {
+      await api.delete(`/appointments/${id}`)
+      fetchAppointments()
+      fetchDoctors()
+    } catch (err) {
+      console.error("Error canceling appointment:", err)
+    }
   }
 
   useEffect(() => {
@@ -65,7 +85,6 @@ export default function Appointments() {
 
   return (
     <div className="space-y-8">
-
       {/* ---------------- SCHEDULE APPOINTMENT ---------------- */}
       <div className="bg-white p-6 rounded-xl shadow">
         <div className="flex items-center gap-2 mb-4">
